@@ -1,0 +1,105 @@
+<div class="recipe-form-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>{{ isEditMode ? 'Modifier la recette' : 'Nouvelle recette' }}</h1>
+    </div>
+
+    <div class="recipe-form-container card">
+      <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="title">Titre de la recette *</label>
+          <input 
+            type="text" 
+            id="title"
+            formControlName="title"
+            placeholder="Ex: Spaghetti Carbonara"
+            [class.error]="f['title'].invalid && f['title'].touched"
+          />
+          <div class="text-error" *ngIf="f['title'].invalid && f['title'].touched">
+            <small>Le titre est requis</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea 
+            id="description"
+            formControlName="description"
+            rows="4"
+            placeholder="Décrivez votre recette..."
+            [class.error]="f['description'].invalid && f['description'].touched"
+          ></textarea>
+          <div class="text-error" *ngIf="f['description'].invalid && f['description'].touched">
+            <small>La description est requise</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="duration">Durée (minutes) *</label>
+          <input 
+            type="number" 
+            id="duration"
+            formControlName="duration"
+            min="1"
+            [class.error]="f['duration'].invalid && f['duration'].touched"
+          />
+          <div class="text-error" *ngIf="f['duration'].invalid && f['duration'].touched">
+            <small>La durée doit être d'au moins 1 minute</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ingrédients *</label>
+          <div formArrayName="ingredients">
+            <div *ngFor="let ingredient of ingredients.controls; let i = index" class="ingredient-row">
+              <div [formGroupName]="i" class="ingredient-input">
+                <input 
+                  type="text" 
+                  formControlName="value"
+                  placeholder="Ex: 200g de pâtes"
+                />
+              </div>
+              <button 
+                type="button" 
+                class="btn-icon btn-remove" 
+                (click)="removeIngredient(i)"
+                [disabled]="ingredients.length === 1"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary mt-2" (click)="addIngredient()">
+            ➕ Ajouter un ingrédient
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="image">Image de la recette</label>
+          <input 
+            type="file" 
+            id="image"
+            accept="image/*"
+            (change)="onFileSelected($event)"
+          />
+          <small class="text-secondary">Formats acceptés: JPG, PNG, GIF, WebP (max 5MB)</small>
+        </div>
+
+        <div class="text-error mb-2" *ngIf="error">
+          {{ error }}
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading || recipeForm.invalid">
+            <span *ngIf="!loading">{{ isEditMode ? 'Mettre à jour' : 'Créer la recette' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

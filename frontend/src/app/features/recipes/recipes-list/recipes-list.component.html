@@ -1,0 +1,49 @@
+<div class="recipes-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Mes Recettes</h1>
+      <button class="btn btn-primary" (click)="createRecipe()">
+        ➕ Nouvelle recette
+      </button>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+
+    <div class="error-message text-error" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <div class="recipes-grid" *ngIf="!loading && recipes.length > 0">
+      <div class="recipe-card card" *ngFor="let recipe of recipes" (click)="viewRecipe(recipe.id)">
+        <div class="recipe-image" *ngIf="recipe.imageUrl">
+          <img [src]="recipe.imageUrl" [alt]="recipe.title">
+        </div>
+        <div class="recipe-image-placeholder" *ngIf="!recipe.imageUrl">
+          <span>🍽️</span>
+        </div>
+        <div class="recipe-content">
+          <h3>{{ recipe.title }}</h3>
+          <p class="recipe-description">{{ recipe.description }}</p>
+          <div class="recipe-meta">
+            <span>⏱️ {{ recipe.duration }} min</span>
+            <span>🥗 {{ recipe.ingredients.length }} ingrédients</span>
+          </div>
+          <div class="recipe-actions">
+            <button class="btn-icon" (click)="deleteRecipe(recipe.id, $event)" title="Supprimer">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && recipes.length === 0">
+      <h2>Aucune recette pour le moment</h2>
+      <p>Créez votre première recette pour commencer !</p>
+      <button class="btn btn-primary mt-3" (click)="createRecipe()">
+        ➕ Créer une recette
+      </button>
+    </div>
+  </div>
+</div>
+

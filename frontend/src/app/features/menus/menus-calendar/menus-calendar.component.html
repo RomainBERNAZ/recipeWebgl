@@ -1,0 +1,90 @@
+<div class="menus-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Planning des repas</h1>
+    </div>
+
+    <div class="calendar-controls">
+      <button class="btn btn-secondary" (click)="previousWeek()">← Semaine précédente</button>
+      <h2>Semaine du {{ currentWeekStart | date:'dd MMMM yyyy' }}</h2>
+      <button class="btn btn-secondary" (click)="nextWeek()">Semaine suivante →</button>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+
+    <div class="calendar-grid" *ngIf="!loading">
+      <div 
+        *ngFor="let day of calendarDays" 
+        class="calendar-day"
+        [class.today]="day.isToday"
+      >
+        <div class="day-header">
+          <h3>{{ getDayName(day.date) }}</h3>
+          <span class="date-label">{{ getDateLabel(day.date) }}</span>
+        </div>
+
+        <div class="meal-slot">
+          <div class="meal-label">🌞 Déjeuner</div>
+          <div class="meal-content" *ngIf="day.lunch">
+            <h4>{{ day.lunch.recipe.title }}</h4>
+            <p>⏱️ {{ day.lunch.recipe.duration }} min</p>
+            <button class="btn-delete" (click)="deleteMenu(day.lunch.id, $event)">🗑️</button>
+          </div>
+          <button 
+            class="btn-add-meal" 
+            *ngIf="!day.lunch"
+            (click)="openAddModal(day.date, MealType.LUNCH)"
+          >
+            ➕ Ajouter
+          </button>
+        </div>
+
+        <div class="meal-slot">
+          <div class="meal-label">🌙 Dîner</div>
+          <div class="meal-content" *ngIf="day.dinner">
+            <h4>{{ day.dinner.recipe.title }}</h4>
+            <p>⏱️ {{ day.dinner.recipe.duration }} min</p>
+            <button class="btn-delete" (click)="deleteMenu(day.dinner.id, $event)">🗑️</button>
+          </div>
+          <button 
+            class="btn-add-meal" 
+            *ngIf="!day.dinner"
+            (click)="openAddModal(day.date, MealType.DINNER)"
+          >
+            ➕ Ajouter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Menu Modal -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="closeAddModal()">
+  <div class="modal-content card" (click)="$event.stopPropagation()">
+    <h2>Choisir une recette</h2>
+    <p class="mb-3">{{ selectedDate | date:'dd MMMM yyyy' }} - {{ selectedMealType === MealType.LUNCH ? 'Déjeuner' : 'Dîner' }}</p>
+
+    <div class="recipes-modal-list">
+      <div 
+        class="recipe-modal-item" 
+        *ngFor="let recipe of recipes"
+        (click)="addMenu(recipe.id)"
+      >
+        <div class="recipe-info">
+          <h4>{{ recipe.title }}</h4>
+          <p class="text-secondary">⏱️ {{ recipe.duration }} min</p>
+        </div>
+        <span class="arrow">→</span>
+      </div>
+      
+      <div class="empty-state" *ngIf="recipes.length === 0">
+        <p>Aucune recette disponible</p>
+        <a routerLink="/recipes/new" class="btn btn-primary mt-2">Créer une recette</a>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary mt-3" (click)="closeAddModal()">Annuler</button>
+  </div>
+</div>
+

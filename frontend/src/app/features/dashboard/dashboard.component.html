@@ -1,0 +1,69 @@
+<div class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Bienvenue, {{ currentUser?.firstName || currentUser?.email }} ! 👋</h1>
+      <p>Gérez vos recettes et planifiez vos repas facilement</p>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn btn-primary" (click)="navigateToNewRecipe()">
+        ➕ Nouvelle recette
+      </button>
+      <button class="btn btn-secondary" (click)="navigateToMenus()">
+        📅 Planifier un repas
+      </button>
+    </div>
+
+    <div class="dashboard-grid" *ngIf="!loading">
+      <div class="dashboard-section">
+        <div class="section-header">
+          <h2>Recettes récentes</h2>
+          <a routerLink="/recipes" class="view-all">Voir tout →</a>
+        </div>
+
+        <div class="recipes-list" *ngIf="recentRecipes.length > 0; else noRecipes">
+          <div class="recipe-card card" *ngFor="let recipe of recentRecipes" 
+               [routerLink]="['/recipes', recipe.id]">
+            <div class="recipe-image" *ngIf="recipe.imageUrl">
+              <img [src]="recipe.imageUrl" [alt]="recipe.title">
+            </div>
+            <div class="recipe-info">
+              <h3>{{ recipe.title }}</h3>
+              <p class="text-secondary">⏱️ {{ recipe.duration }} min</p>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noRecipes>
+          <p class="empty-state">Aucune recette pour le moment. Créez-en une !</p>
+        </ng-template>
+      </div>
+
+      <div class="dashboard-section">
+        <div class="section-header">
+          <h2>Repas à venir</h2>
+          <a routerLink="/menus" class="view-all">Voir tout →</a>
+        </div>
+
+        <div class="menus-list" *ngIf="upcomingMenus.length > 0; else noMenus">
+          <div class="menu-item" *ngFor="let menu of upcomingMenus">
+            <div class="menu-date">
+              {{ menu.date | date:'dd/MM' }}
+            </div>
+            <div class="menu-details">
+              <h4>{{ menu.recipe.title }}</h4>
+              <p class="text-secondary">{{ menu.mealType === 'lunch' ? '🌞 Déjeuner' : '🌙 Dîner' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noMenus>
+          <p class="empty-state">Aucun repas planifié. Commencez votre planning !</p>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+  </div>
+</div>
+

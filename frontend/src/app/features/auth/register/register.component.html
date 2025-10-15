@@ -1,0 +1,86 @@
+<div class="register-container">
+  <div class="register-card card">
+    <h1 class="text-center">Inscription</h1>
+    <p class="text-center text-secondary mb-4">Créez votre compte Meal Planner</p>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">Prénom</label>
+          <input 
+            type="text" 
+            id="firstName"
+            formControlName="firstName"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Nom</label>
+          <input 
+            type="text" 
+            id="lastName"
+            formControlName="lastName"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          type="email" 
+          id="email"
+          formControlName="email"
+          [class.error]="f['email'].invalid && f['email'].touched"
+        />
+        <div class="text-error" *ngIf="f['email'].invalid && f['email'].touched">
+          <small *ngIf="f['email'].errors?.['required']">L'email est requis</small>
+          <small *ngIf="f['email'].errors?.['email']">Email invalide</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe *</label>
+        <input 
+          type="password" 
+          id="password"
+          formControlName="password"
+          [class.error]="f['password'].invalid && f['password'].touched"
+        />
+        <div class="text-error" *ngIf="f['password'].invalid && f['password'].touched">
+          <small *ngIf="f['password'].errors?.['required']">Le mot de passe est requis</small>
+          <small *ngIf="f['password'].errors?.['minlength']">Minimum 6 caractères</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmer le mot de passe *</label>
+        <input 
+          type="password" 
+          id="confirmPassword"
+          formControlName="confirmPassword"
+          [class.error]="(f['confirmPassword'].invalid || registerForm.errors?.['mismatch']) && f['confirmPassword'].touched"
+        />
+        <div class="text-error" *ngIf="f['confirmPassword'].touched">
+          <small *ngIf="f['confirmPassword'].errors?.['required']">Confirmation requise</small>
+          <small *ngIf="registerForm.errors?.['mismatch'] && !f['confirmPassword'].errors?.['required']">
+            Les mots de passe ne correspondent pas
+          </small>
+        </div>
+      </div>
+
+      <div class="text-error mb-2" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
+        <span *ngIf="!loading">S'inscrire</span>
+        <span *ngIf="loading">Inscription...</span>
+      </button>
+    </form>
+
+    <p class="text-center mt-3">
+      Déjà un compte ? <a routerLink="/login" class="link-primary">Se connecter</a>
+    </p>
+  </div>
+</div>
+
